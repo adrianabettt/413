@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana 1 – Algoritmos e Sequências</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --laranja:#E8500A; --laranja-c:#FF6B35; --laranja-bg:#FFF0EA;
+  --azul:#1B4F8A; --azul-c:#2E86DE; --azul-bg:#EBF4FF;
+  --verde:#1A7A3C; --verde-c:#2ECC71; --verde-bg:#EAFAF1;
+  --roxo:#6C3483; --amarelo:#D4AC0D; --vermelho:#C0392B;
+  --cinza:#64748b; --shadow:0 4px 24px rgba(0,0,0,.10); --radius:20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Quicksand',sans-serif;background:#FFF7F3;min-height:100vh;overflow-x:hidden;}
+
+/* TELAS */
+.tela{display:none;min-height:100vh;padding:24px 16px 48px;flex-direction:column;align-items:center;}
+.tela.ativa{display:flex;}
+
+/* HUD mini */
+.hud-mini{position:fixed;top:12px;right:14px;z-index:200;background:white;border-radius:40px;
+  box-shadow:0 4px 20px rgba(232,80,10,.2);padding:8px 16px;display:flex;align-items:center;gap:10px;
+  font-family:'Baloo 2',cursive;font-size:16px;font-weight:800;border:2px solid var(--laranja-bg);}
+.hud-nota-val{font-size:20px;font-weight:800;min-width:42px;text-align:right;transition:color .3s;}
+.nota-baixa{color:var(--vermelho);}
+.nota-media{color:var(--amarelo);}
+.nota-alta{color:var(--verde);}
+
+/* STEPPER */
+.stepper{display:flex;align-items:center;margin-bottom:28px;width:100%;max-width:900px;}
+.step-item{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;}
+.step-item::after{content:'';position:absolute;top:18px;left:50%;width:100%;height:3px;background:#e2e8f0;z-index:0;}
+.step-item:last-child::after{display:none;}
+.step-dot{width:36px;height:36px;border-radius:50%;background:#e2e8f0;color:#94a3b8;
+  font-family:'Baloo 2',cursive;font-size:15px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
+  border:3px solid #e2e8f0;transition:all .3s;}
+.step-dot.done{background:var(--verde-c);color:white;border-color:var(--verde-c);}
+.step-dot.active{background:var(--laranja);color:white;border-color:var(--laranja);box-shadow:0 0 0 4px var(--laranja-bg);}
+.step-label{font-size:10px;font-weight:700;color:#94a3b8;margin-top:4px;text-align:center;text-transform:uppercase;letter-spacing:.4px;}
+.step-dot.active + .step-label,.step-dot.done + .step-label{color:var(--cinza);}
+
+/* CABEÇALHO */
+.tela-header{text-align:center;margin-bottom:22px;width:100%;max-width:900px;}
+.tela-badge{display:inline-block;padding:4px 16px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;}
+.tela-header h1{font-family:'Baloo 2',cursive;font-size:clamp(22px,5vw,32px);line-height:1.2;margin-bottom:6px;}
+.tela-header p{font-size:14px;color:var(--cinza);line-height:1.6;}
+
+/* CARD */
+.card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;width:100%;max-width:900px;margin-bottom:16px;}
+
+/* BOTÕES */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 28px;border-radius:50px;
+  border:none;font-family:'Baloo 2',cursive;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.15);}
+.btn:active{transform:translateY(0);}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-laranja{background:var(--laranja);color:white;}
+.btn-azul{background:var(--azul-c);color:white;}
+.btn-verde{background:var(--verde-c);color:white;}
+.btn-roxo{background:var(--roxo);color:white;}
+.btn-branco{background:white;color:var(--laranja);}
+.btn-cinza{background:#94a3b8;color:white;}
+.btn-sm{padding:8px 18px;font-size:13px;}
+.nav-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;width:100%;max-width:900px;}
+
+/* INTRO */
+.intro-card{background:linear-gradient(135deg,var(--laranja),var(--laranja-c));color:white;border-radius:28px;
+  padding:32px 24px;text-align:center;box-shadow:0 10px 40px rgba(232,80,10,.35);width:100%;max-width:560px;}
+.intro-card h1{font-family:'Baloo 2',cursive;font-size:clamp(24px,6vw,38px);margin-bottom:10px;line-height:1.2;}
+.intro-card p{font-size:14px;color:rgba(255,255,255,.85);line-height:1.7;margin-bottom:18px;}
+.etapa-it{background:rgba(255,255,255,.18);border-radius:12px;padding:10px 14px;
+  font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:8px;}
+.etapa-pts{margin-left:auto;background:rgba(255,255,255,.25);border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;}
+
+/* CONCEITO */
+.conceito-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0;}
+@media(max-width:600px){.conceito-grid{grid-template-columns:1fr;}}
+.conceito-card{border-radius:16px;padding:18px;text-align:center;border:2px solid transparent;transition:transform .2s;}
+.conceito-card:hover{transform:translateY(-3px);}
+.conceito-card .ci{font-size:36px;margin-bottom:8px;}
+.conceito-card h3{font-family:'Baloo 2',cursive;font-size:15px;font-weight:800;margin-bottom:5px;}
+.conceito-card p{font-size:12px;color:#666;line-height:1.5;}
+.c-inicio{background:#FFF3E0;border-color:#FFB347;}
+.c-passos{background:var(--azul-bg);border-color:#64B5F6;}
+.c-ordem{background:#F3E5F5;border-color:#CE93D8;}
+
+/* ORDENAÇÃO */
+.ordem-container{display:flex;flex-direction:column;gap:8px;margin:16px 0;}
+.ordem-item{display:flex;align-items:center;gap:10px;background:white;border:2px solid #e2e8f0;
+  border-radius:14px;padding:12px 16px;cursor:grab;transition:all .2s;user-select:none;}
+.ordem-item:hover{border-color:var(--azul-c);box-shadow:0 3px 12px rgba(0,0,0,.08);}
+.ordem-item.dragging{opacity:.5;transform:scale(.97);}
+.ordem-item.drag-over{border-color:var(--laranja-c);background:var(--laranja-bg);transform:scale(1.02);}
+.ordem-item.correto{border-color:var(--verde-c);background:var(--verde-bg);}
+.ordem-item.errado{border-color:var(--vermelho);background:#fee2e2;animation:shake .4s ease;}
+.ordem-num{width:30px;height:30px;border-radius:50%;background:var(--azul-c);color:white;
+  display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-size:14px;font-weight:800;flex-shrink:0;}
+.ordem-txt{font-size:14px;color:#333;font-weight:600;flex:1;}
+.drag-handle{color:#ccc;font-size:20px;}
+.mv-btns{display:flex;gap:4px;}
+.mv-btn{background:none;border:1px solid #e2e8f0;border-radius:8px;padding:3px 9px;cursor:pointer;font-size:13px;color:#94a3b8;transition:all .2s;}
+.mv-btn:hover{background:var(--azul-bg);border-color:var(--azul-c);color:var(--azul);}
+
+/* ALGORITMO BUILDER */
+.algo-area{background:var(--laranja-bg);border:2px dashed rgba(232,80,10,.3);border-radius:16px;padding:20px;}
+.algo-area h4{font-family:'Baloo 2',cursive;font-size:16px;color:var(--laranja);margin-bottom:14px;font-weight:800;}
+.algo-steps{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.algo-step{display:flex;align-items:center;gap:8px;background:white;border-radius:12px;
+  padding:9px 14px;border:1.5px solid rgba(232,80,10,.2);}
+.step-num-badge{background:var(--laranja);color:white;border-radius:50%;width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-size:13px;font-weight:800;flex-shrink:0;}
+.step-input{flex:1;border:none;outline:none;font-family:'Quicksand',sans-serif;font-size:13px;color:#1a1a2e;background:transparent;font-weight:600;}
+.step-input::placeholder{color:#ccc;font-weight:500;}
+.step-del{background:none;border:none;cursor:pointer;font-size:16px;color:#ddd;padding:2px 6px;border-radius:6px;transition:all .2s;}
+.step-del:hover{background:#fee2e2;color:var(--vermelho);}
+.prog-bar-wrap{margin:10px 0 6px;}
+.prog-bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--laranja-c),var(--laranja));border-radius:999px;transition:width .4s;}
+.prog-txt{font-size:11px;color:#aaa;text-align:right;margin-top:3px;}
+
+/* CRITÉRIOS */
+.criterios-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
+@media(max-width:500px){.criterios-grid{grid-template-columns:1fr;}}
+.criterio-item{background:white;border:2px solid #e2e8f0;border-radius:14px;padding:14px;
+  display:flex;align-items:center;gap:10px;transition:all .3s;cursor:pointer;}
+.criterio-item:hover{border-color:var(--laranja-c);}
+.criterio-item.marcado{border-color:var(--verde-c);background:var(--verde-bg);}
+.criterio-check{width:26px;height:26px;border-radius:50%;border:2px solid #e2e8f0;
+  display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;flex-shrink:0;color:#e2e8f0;}
+.criterio-item.marcado .criterio-check{background:var(--verde-c);border-color:var(--verde-c);color:white;}
+.criterio-txt{font-size:13px;color:#444;font-weight:700;}
+
+/* QUESTÕES */
+.questao-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;
+  width:100%;max-width:900px;margin-bottom:20px;border-top:5px solid var(--azul-c);animation:fadeIn .4s ease;}
+.questao-num{font-family:'Baloo 2',cursive;font-size:12px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.questao-texto{font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:16px;line-height:1.5;}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+@media(max-width:500px){.ops{grid-template-columns:1fr;}}
+.op{background:var(--azul-bg);border:2px solid #bee3f8;border-radius:12px;padding:11px 14px;
+  cursor:pointer;font-family:'Quicksand',sans-serif;font-size:13px;font-weight:600;color:var(--azul);
+  text-align:left;transition:all .2s;}
+.op:hover:not(:disabled){background:#dbeafe;border-color:var(--azul-c);transform:translateX(3px);}
+.op.certa{background:var(--verde-bg);border-color:var(--verde-c);color:var(--verde);cursor:default;}
+.op.errada{background:#fee2e2;border-color:#ef4444;color:var(--vermelho);cursor:default;}
+.feedback{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;display:none;}
+.feedback.ok{background:var(--verde-bg);color:var(--verde);display:block;}
+.feedback.nao{background:#fee2e2;color:var(--vermelho);display:block;}
+
+/* RESULTADO */
+.resultado-card{border-radius:28px;padding:36px 28px;text-align:center;width:100%;max-width:560px;color:white;
+  box-shadow:0 14px 50px rgba(0,0,0,.25);}
+.nota-grande{font-family:'Baloo 2',cursive;font-size:84px;line-height:1;font-weight:800;text-shadow:0 4px 20px rgba(0,0,0,.2);}
+.nota-label{font-family:'Baloo 2',cursive;font-size:22px;opacity:.9;margin:6px 0 4px;}
+.nota-msg{font-size:14px;opacity:.8;margin-bottom:24px;}
+.det-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;}
+.det-it{background:rgba(255,255,255,.2);border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;}
+.det-it span{display:block;font-size:22px;font-family:'Baloo 2',cursive;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#1e293b;color:white;padding:12px 22px;border-radius:40px;font-size:13px;font-weight:700;
+  box-shadow:0 6px 30px rgba(0,0,0,.2);z-index:999;transition:transform .3s ease;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* FLOAT */
+.fpt{position:fixed;pointer-events:none;font-family:'Baloo 2',cursive;font-size:22px;
+  font-weight:800;color:var(--laranja);text-shadow:0 2px 8px rgba(0,0,0,.15);
+  animation:floatUp .9s ease forwards;z-index:9999;}
+
+.fb-ordem{font-size:14px;font-weight:700;padding:12px 16px;border-radius:12px;margin-top:12px;display:none;}
+.fb-ordem.ok{background:var(--verde-bg);color:var(--verde);display:block;}
+.fb-ordem.parcial{background:#fff3cd;color:#856404;display:block;}
+
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.4)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+footer{text-align:center;color:#cbd5e1;font-size:11px;margin-top:32px;padding-bottom:16px;}
+</style>
+</head>
+<body>
+
+<div class="hud-mini">
+  🤖 <span id="hud-pts">0</span> pts
+  <span style="color:#e2e8f0;font-size:20px">|</span>
+  Nota: <span class="hud-nota-val nota-baixa" id="hud-nota">—</span>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════
+     TELA 0 – INTRO
+═══════════════════════════════ -->
+<div class="tela ativa" id="tela-0">
+  <div style="height:60px"></div>
+  <div style="font-size:72px;text-align:center;margin-bottom:12px">🤖</div>
+  <div class="intro-card" style="animation:popIn .5s ease">
+    <div style="font-size:12px;opacity:.8;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase">EF04CO03 · Semana 1</div>
+    <h1>Algoritmos e Sequências!</h1>
+    <p>Hoje você vai aprender o que é um algoritmo e praticar com 3 atividades — como um verdadeiro programador!</p>
+    <div class="etapa-it"><span>📖</span><div><div>Conceito</div><div style="font-size:11px;opacity:.8">O que é um algoritmo?</div></div><span class="etapa-pts">informativo</span></div>
+    <div class="etapa-it"><span>🔀</span><div><div>Parte 1 – Ordenação</div><div style="font-size:11px;opacity:.8">Coloque os passos na ordem certa</div></div><span class="etapa-pts">10 pts</span></div>
+    <div class="etapa-it"><span>✏️</span><div><div>Parte 2 – Escreva</div><div style="font-size:11px;opacity:.8">Monte seu próprio algoritmo</div></div><span class="etapa-pts">10 pts</span></div>
+    <div class="etapa-it"><span>🤔</span><div><div>Parte 3 – Questões</div><div style="font-size:11px;opacity:.8">3 perguntas de múltipla escolha</div></div><span class="etapa-pts">10 pts</span></div>
+    <button class="btn btn-branco" onclick="irPara(1)" style="margin-top:8px">Começar! 🚀</button>
+  </div>
+  <footer>Profª Adriana Bett Terebinto © 2026 · Computação 4º Ano</footer>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 1 – CONCEITO
+═══════════════════════════════ -->
+<div class="tela" id="tela-1" style="background:linear-gradient(180deg,var(--laranja-bg) 0%,#FFF7F3 100%)">
+  <div style="height:60px"></div>
+  <div class="stepper" id="stepper-1"></div>
+  <div class="tela-header">
+    <div class="tela-badge" style="background:var(--laranja-bg);color:var(--laranja)">Conceito · Leitura</div>
+    <h1 style="color:var(--laranja)">📖 O que é um Algoritmo?</h1>
+    <p>Leia com atenção! Este conteúdo vai te ajudar nas próximas atividades.</p>
+  </div>
+
+  <div class="card">
+    <p style="font-size:15px;color:#444;line-height:1.8;margin-bottom:18px">Um <strong>algoritmo</strong> é uma lista de passos <strong>ordenados</strong> que, seguidos corretamente, resolvem um problema. Algoritmos estão em todo lugar — em receitas, em jogos e nos computadores!</p>
+    <div class="conceito-grid">
+      <div class="conceito-card c-inicio">
+        <div class="ci">🚦</div>
+        <h3>Início e Fim Claros</h3>
+        <p>Sabemos exatamente quando o algoritmo começa e quando termina.</p>
+      </div>
+      <div class="conceito-card c-passos">
+        <div class="ci">📋</div>
+        <h3>Passos Bem Definidos</h3>
+        <p>Cada instrução é clara e possível de executar sem dúvida.</p>
+      </div>
+      <div class="conceito-card c-ordem">
+        <div class="ci">🔢</div>
+        <h3>Ordem Importa!</h3>
+        <p>Trocar a ordem dos passos pode estragar tudo. A sequência é essencial.</p>
+      </div>
+    </div>
+    <div style="background:var(--azul-bg);border-radius:14px;padding:16px;margin-top:10px;border-left:4px solid var(--azul-c)">
+      <p style="font-size:13px;color:var(--azul);font-weight:700;margin:0">💡 <strong>Exemplo do dia a dia:</strong> Uma receita de bolo é um algoritmo! Ela tem início (separar os ingredientes), passos definidos (misturar, assar) e fim (bolo pronto). Se você colocar o bolo no forno antes de misturar tudo, vai dar errado!</p>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-laranja" onclick="irPara(2)">Entendi! Ir para Parte 1 →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 2 – ORDENAÇÃO (10 pts)
+═══════════════════════════════ -->
+<div class="tela" id="tela-2" style="background:linear-gradient(180deg,var(--azul-bg) 0%,#FFF7F3 100%)">
+  <div style="height:60px"></div>
+  <div class="stepper" id="stepper-2"></div>
+  <div class="tela-header">
+    <div class="tela-badge" style="background:#dbeafe;color:var(--azul)">Parte 1 de 3 · 10 pts</div>
+    <h1 style="color:var(--azul)">🔀 Coloque os Passos em Ordem!</h1>
+    <p>Os passos para <strong>"Escovar os dentes"</strong> estão embaralhados. Arraste ou use os botões ▲▼ para ordenar e clique em <strong>Verificar</strong>.</p>
+  </div>
+
+  <div class="card">
+    <div style="background:var(--azul-bg);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:var(--azul);font-weight:600">
+      💡 Dica: pense no que precisa acontecer <strong>antes</strong> para o próximo passo funcionar!
+    </div>
+    <div class="ordem-container" id="ordem-lista"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn btn-azul" onclick="verificarOrdem()">✅ Verificar Ordem</button>
+      <button class="btn btn-cinza btn-sm" onclick="embaralhar()" style="align-self:center">🔀 Embaralhar</button>
+    </div>
+    <div class="fb-ordem" id="ordem-fb"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-laranja" id="btn-ord-next" onclick="irPara(3)" disabled>Ir para Parte 2 →</button>
+  </div>
+  <p style="font-size:12px;color:#94a3b8;margin-top:8px" id="msg-ord">Verifique a ordem para continuar.</p>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 3 – ALGORITMO (10 pts)
+═══════════════════════════════ -->
+<div class="tela" id="tela-3" style="background:linear-gradient(180deg,var(--laranja-bg) 0%,#FFF7F3 100%)">
+  <div style="height:60px"></div>
+  <div class="stepper" id="stepper-3"></div>
+  <div class="tela-header">
+    <div class="tela-badge" style="background:var(--laranja-bg);color:var(--laranja)">Parte 2 de 3 · 10 pts</div>
+    <h1 style="color:var(--laranja)">✏️ Escreva seu Algoritmo!</h1>
+    <p>Monte um algoritmo para <strong>"Fazer um sanduíche de queijo"</strong>. Precisa ter <strong>pelo menos 8 passos</strong>. Seja específico — o robô precisa de detalhes!</p>
+  </div>
+
+  <div class="card">
+    <div class="algo-area">
+      <h4>🥪 Algoritmo: Como Fazer um Sanduíche de Queijo</h4>
+      <div class="algo-steps" id="algo-steps"></div>
+      <div class="prog-bar-wrap">
+        <div class="prog-bar"><div class="prog-fill" id="prog-steps" style="width:0%"></div></div>
+        <div class="prog-txt" id="prog-steps-txt">0 de 8 passos preenchidos</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn btn-laranja btn-sm" onclick="addStep()">➕ Adicionar Passo</button>
+      </div>
+    </div>
+
+    <div style="margin-top:18px">
+      <p style="font-size:14px;font-weight:700;color:#444;margin-bottom:12px">✅ Marque os critérios que seu algoritmo atende:</p>
+      <div class="criterios-grid">
+        <div class="criterio-item" id="cr0" onclick="toggleCriterio(0)">
+          <div class="criterio-check" id="ck0">✓</div>
+          <div class="criterio-txt">🚦 Tem início e fim claros</div>
+        </div>
+        <div class="criterio-item" id="cr1" onclick="toggleCriterio(1)">
+          <div class="criterio-check" id="ck1">✓</div>
+          <div class="criterio-txt">📋 Passos bem definidos e claros</div>
+        </div>
+        <div class="criterio-item" id="cr2" onclick="toggleCriterio(2)">
+          <div class="criterio-check" id="ck2">✓</div>
+          <div class="criterio-txt">🔢 Ordem lógica dos passos</div>
+        </div>
+        <div class="criterio-item" id="cr3" onclick="toggleCriterio(3)">
+          <div class="criterio-check" id="ck3">✓</div>
+          <div class="criterio-txt">🎯 Tem 8 ou mais passos</div>
+        </div>
+      </div>
+      <button class="btn btn-laranja" onclick="calcAlgo()" style="margin-top:8px;width:100%;justify-content:center">📊 Calcular Pontos (+até 10 pts)</button>
+      <div class="feedback" id="fb-algo" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-laranja" id="btn-algo-next" onclick="irPara(4)" disabled>Ir para Parte 3 →</button>
+  </div>
+  <p style="font-size:12px;color:#94a3b8;margin-top:8px" id="msg-algo">Calcule seus pontos para continuar.</p>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 4 – QUESTÕES (10 pts)
+═══════════════════════════════ -->
+<div class="tela" id="tela-4" style="background:linear-gradient(180deg,var(--verde-bg) 0%,#FFF7F3 100%)">
+  <div style="height:60px"></div>
+  <div class="stepper" id="stepper-4"></div>
+  <div class="tela-header">
+    <div class="tela-badge" style="background:#d1fae5;color:var(--verde)">Parte 3 de 3 · 10 pts</div>
+    <h1 style="color:var(--verde)">🤔 Questões!</h1>
+    <p>São <strong>3 questões</strong>. Q1 e Q2 valem <strong>3,3 pts</strong>, Q3 vale <strong>3,4 pts</strong>. Apenas <strong>1 tentativa</strong> — pense bem!</p>
+  </div>
+
+  <div class="questao-card" style="border-top-color:var(--laranja)">
+    <div class="questao-num" style="color:var(--laranja)">Questão 1 de 3 · 3,3 pts</div>
+    <div class="questao-texto">Qual das opções <strong>NÃO</strong> é uma característica obrigatória de um algoritmo?</div>
+    <div class="ops" id="ops-q1">
+      <button class="op" onclick="resp(this,'q1',false)">A) Ter passos bem definidos.</button>
+      <button class="op" onclick="resp(this,'q1',true)">B) Estar escrito em linguagem de computador.</button>
+      <button class="op" onclick="resp(this,'q1',false)">C) Ter início e fim claros.</button>
+      <button class="op" onclick="resp(this,'q1',false)">D) Ter uma ordem lógica.</button>
+    </div>
+    <div class="feedback" id="fb-q1"></div>
+  </div>
+
+  <div class="questao-card" style="border-top-color:var(--laranja)">
+    <div class="questao-num" style="color:var(--laranja)">Questão 2 de 3 · 3,3 pts</div>
+    <div class="questao-texto">Um aluno escreveu: <em>"1. Coma o sanduíche. 2. Pegue o pão. 3. Coloque o queijo."</em> Qual problema esse algoritmo tem?</div>
+    <div class="ops" id="ops-q2">
+      <button class="op" onclick="resp(this,'q2',true)">A) A ordem está errada — não dá pra comer antes de montar!</button>
+      <button class="op" onclick="resp(this,'q2',false)">B) Tem passos demais para um sanduíche.</button>
+      <button class="op" onclick="resp(this,'q2',false)">C) Algoritmos não podem envolver comida.</button>
+      <button class="op" onclick="resp(this,'q2',false)">D) Faltam ingredientes na lista.</button>
+    </div>
+    <div class="feedback" id="fb-q2"></div>
+  </div>
+
+  <div class="questao-card" style="border-top-color:var(--laranja)">
+    <div class="questao-num" style="color:var(--laranja)">Questão 3 de 3 · 3,4 pts</div>
+    <div class="questao-texto">Uma receita de bolo é um exemplo de algoritmo porque:</div>
+    <div class="ops" id="ops-q3">
+      <button class="op" onclick="resp(this,'q3',false)">A) É usada em computadores de padaria.</button>
+      <button class="op" onclick="resp(this,'q3',false)">B) Tem muitos ingredientes listados.</button>
+      <button class="op" onclick="resp(this,'q3',true)">C) É uma sequência ordenada de passos que resolve um problema.</button>
+      <button class="op" onclick="resp(this,'q3',false)">D) Algoritmos de culinária são especiais.</button>
+    </div>
+    <div class="feedback" id="fb-q3"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-laranja" id="btn-q-next" onclick="irPara(5)" disabled>Ver Resultado Final →</button>
+  </div>
+  <p style="font-size:12px;color:#94a3b8;margin-top:8px" id="msg-q">Responda as 3 questões para ver o resultado.</p>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 5 – RESULTADO
+═══════════════════════════════ -->
+<div class="tela" id="tela-5" style="background:linear-gradient(180deg,var(--laranja-bg) 0%,#FFF7F3 100%)">
+  <div style="height:60px"></div>
+  <div class="resultado-card" id="resultado-card" style="animation:popIn .5s ease">
+    <div id="res-emoji" style="font-size:52px;margin-bottom:8px">🏆</div>
+    <div class="nota-grande" id="res-nota">0,0</div>
+    <div class="nota-label" id="res-label">Calculando...</div>
+    <div class="nota-msg" id="res-msg"></div>
+    <div class="det-grid">
+      <div class="det-it"><span id="det-ord">0</span>Ordenação /10</div>
+      <div class="det-it"><span id="det-algo">0</span>Algoritmo /10</div>
+      <div class="det-it"><span id="det-quest">0</span>Questões /10</div>
+    </div>
+    <button class="btn btn-branco" onclick="irPara(0)" style="color:var(--laranja)">🔁 Recomeçar</button>
+  </div>
+  <footer style="margin-top:32px">Profª Adriana Bett Terebinto © 2026 · EF04CO03 · Semana 1</footer>
+</div>
+
+<script>
+/* ─── ESTADO ─── */
+const PM = 30;
+let pts = { ordem: 0, algo: 0, q: 0 };
+const resps = {};
+const criterios = [false, false, false, false];
+let ordemVerificada = false;
+let algoCalculado = false;
+let dragSrc = null;
+
+/* ─── NAVEGAÇÃO ─── */
+function irPara(n) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById('tela-' + n).classList.add('ativa');
+  window.scrollTo(0, 0);
+  atualizarSteppers(n);
+  if (n === 5) mostrarResultado();
+}
+
+/* ─── STEPPERS ─── */
+const stepLabels = ['Conceito', 'Ordenação', 'Escrever', 'Questões'];
+function atualizarSteppers(tela) {
+  [1, 2, 3, 4].forEach(s => {
+    const el = document.getElementById('stepper-' + s);
+    if (!el) return;
+    el.innerHTML = stepLabels.map((lbl, i) => {
+      const num = i + 1;
+      // offset: tela 1=conceito=step1, tela 2=ord=step2, etc.
+      let cls = num < tela ? 'done' : num === tela ? 'active' : '';
+      return `<div class="step-item">
+        <div class="step-dot ${cls}">${num < tela ? '✓' : num}</div>
+        <div class="step-label">${lbl}</div>
+      </div>`;
+    }).join('');
+  });
+}
+
+/* ─── HUD ─── */
+function atualizarHUD(delta) {
+  if (delta > 0) floatPts(delta);
+  const total = pts.ordem + pts.algo + pts.q;
+  document.getElementById('hud-pts').textContent = total.toFixed(1);
+  const nota = (total / PM) * 10;
+  const el = document.getElementById('hud-nota');
+  el.textContent = nota > 0 ? nota.toFixed(1) : '—';
+  el.className = 'hud-nota-val ' + (nota < 5 ? 'nota-baixa' : nota < 7 ? 'nota-media' : 'nota-alta');
+}
+function floatPts(d) {
+  const e = document.createElement('div');
+  e.className = 'fpt';
+  e.textContent = '+' + (Number.isInteger(d) ? d : d.toFixed(1));
+  e.style.left = (30 + Math.random() * 60) + 'px';
+  e.style.top = '80px';
+  document.body.appendChild(e);
+  setTimeout(() => e.remove(), 1100);
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ─── ORDENAÇÃO ─── */
+const passosCorretos = [
+  'Pegue a escova de dentes',
+  'Coloque pasta na escova',
+  'Ligue a torneira',
+  'Molhe a escova levemente',
+  'Escove os dentes por 2 minutos',
+  'Cuspa a pasta',
+  'Enxague a boca com água',
+  'Guarde a escova limpa'
+];
+let ordemAtual = [];
+
+function embaralhar() {
+  ordemAtual = [...passosCorretos].sort(() => Math.random() - .5);
+  renderOrdem();
+  document.getElementById('ordem-fb').className = 'fb-ordem';
+  document.getElementById('ordem-fb').style.display = 'none';
+}
+
+function renderOrdem() {
+  const el = document.getElementById('ordem-lista');
+  el.innerHTML = ordemAtual.map((p, i) => `
+    <div class="ordem-item" id="oi${i}" draggable="true"
+      ondragstart="dragStart(event,${i})"
+      ondragover="dragOver(event,${i})"
+      ondrop="dragDrop(event,${i})">
+      <span class="drag-handle">⠿</span>
+      <span class="ordem-num">${i + 1}</span>
+      <span class="ordem-txt">${p}</span>
+      <div class="mv-btns">
+        <button class="mv-btn" onclick="mover(${i},-1)" title="Subir">▲</button>
+        <button class="mv-btn" onclick="mover(${i},1)" title="Descer">▼</button>
+      </div>
+    </div>`).join('');
+}
+
+function mover(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= ordemAtual.length) return;
+  [ordemAtual[i], ordemAtual[j]] = [ordemAtual[j], ordemAtual[i]];
+  renderOrdem();
+}
+
+function dragStart(e, i) { dragSrc = i; e.currentTarget.classList.add('dragging'); }
+function dragOver(e, i) {
+  e.preventDefault();
+  document.querySelectorAll('.ordem-item').forEach(x => x.classList.remove('drag-over'));
+  document.getElementById('oi' + i).classList.add('drag-over');
+}
+function dragDrop(e, i) {
+  e.preventDefault();
+  document.querySelectorAll('.ordem-item').forEach(x => x.classList.remove('drag-over', 'dragging'));
+  if (dragSrc === null || dragSrc === i) return;
+  [ordemAtual[dragSrc], ordemAtual[i]] = [ordemAtual[i], ordemAtual[dragSrc]];
+  dragSrc = null;
+  renderOrdem();
+}
+
+function verificarOrdem() {
+  let c = 0;
+  ordemAtual.forEach((p, i) => {
+    const el = document.getElementById('oi' + i);
+    el.classList.remove('dragging', 'drag-over');
+    if (p === passosCorretos[i]) { el.classList.add('correto'); c++; }
+    else el.classList.add('errado');
+  });
+  const novoPts = parseFloat((c / passosCorretos.length * 10).toFixed(1));
+  const delta = novoPts - pts.ordem;
+  pts.ordem = novoPts;
+  ordemVerificada = true;
+
+  const fb = document.getElementById('ordem-fb');
+  if (c === passosCorretos.length) {
+    fb.className = 'fb-ordem ok';
+    fb.textContent = `🎉 Perfeito! Todos os ${c} passos na ordem certa! +${pts.ordem.toFixed(1)} pts`;
+  } else {
+    fb.className = 'fb-ordem parcial';
+    fb.textContent = `✅ ${c}/${passosCorretos.length} passos corretos → ${pts.ordem.toFixed(1)}/10 pts. Os itens em vermelho estão na posição errada.`;
+  }
+
+  if (delta > 0) atualizarHUD(delta); else atualizarHUD(0);
+  setTimeout(() => {
+    document.getElementById('btn-ord-next').disabled = false;
+    document.getElementById('msg-ord').style.opacity = '0';
+  }, 800);
+}
+
+/* ─── ALGORITMO BUILDER ─── */
+let numSteps = 0;
+function addStep() {
+  numSteps++;
+  const div = document.createElement('div');
+  div.className = 'algo-step';
+  div.id = 'step' + numSteps;
+  const idx = document.getElementById('algo-steps').children.length + 1;
+  div.innerHTML = `
+    <span class="step-num-badge">${idx}</span>
+    <input class="step-input" placeholder="Descreva o passo ${idx}..." oninput="atualizarProg()">
+    <button class="step-del" onclick="delStep('step${numSteps}')">✕</button>`;
+  document.getElementById('algo-steps').appendChild(div);
+  renumerar();
+  atualizarProg();
+}
+function delStep(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+  renumerar();
+  atualizarProg();
+}
+function renumerar() {
+  document.getElementById('algo-steps').querySelectorAll('.algo-step').forEach((el, i) => {
+    el.querySelector('.step-num-badge').textContent = i + 1;
+    el.querySelector('.step-input').placeholder = `Descreva o passo ${i + 1}...`;
+  });
+}
+function atualizarProg() {
+  const all = [...document.getElementById('algo-steps').querySelectorAll('.step-input')];
+  const preen = all.filter(i => i.value.trim() !== '').length;
+  const pct = Math.min(100, (preen / 8) * 100);
+  document.getElementById('prog-steps').style.width = pct + '%';
+  document.getElementById('prog-steps-txt').textContent = `${preen} de ${Math.max(all.length, 8)} passos preenchidos`;
+}
+function toggleCriterio(i) {
+  criterios[i] = !criterios[i];
+  document.getElementById('cr' + i).classList.toggle('marcado', criterios[i]);
+}
+function calcAlgo() {
+  const all = [...document.getElementById('algo-steps').querySelectorAll('.step-input')];
+  const preen = all.filter(i => i.value.trim() !== '').length;
+  const marcados = criterios.filter(Boolean).length;
+  if (preen === 0) { toast('Escreva pelo menos 1 passo! ✏️'); return; }
+  const ptsPas = Math.min(preen, 8) / 8 * 6;
+  const ptsCrit = marcados / 4 * 4;
+  const novoPts = parseFloat((ptsPas + ptsCrit).toFixed(1));
+  const delta = novoPts - pts.algo;
+  pts.algo = novoPts;
+  algoCalculado = true;
+
+  const fb = document.getElementById('fb-algo');
+  fb.className = 'feedback ok';
+  fb.textContent = `📊 Passos preenchidos (${preen}/8): ${ptsPas.toFixed(1)} pts + Critérios (${marcados}/4): ${ptsCrit.toFixed(1)} pts = ${pts.algo.toFixed(1)}/10 pts`;
+
+  if (delta > 0) atualizarHUD(delta); else atualizarHUD(0);
+  setTimeout(() => {
+    document.getElementById('btn-algo-next').disabled = false;
+    document.getElementById('msg-algo').style.opacity = '0';
+  }, 600);
+}
+
+/* ─── QUESTÕES ─── */
+const PQ = [3.3, 3.3, 3.4];
+function resp(btn, q, ok) {
+  if (resps[q]) return;
+  resps[q] = true;
+  const idx = parseInt(q.replace('q', '')) - 1;
+  document.getElementById('ops-' + q).querySelectorAll('.op').forEach(b => b.disabled = true);
+  btn.classList.add(ok ? 'certa' : 'errada');
+  const fb = document.getElementById('fb-' + q);
+  if (ok) {
+    fb.className = 'feedback ok';
+    fb.textContent = `✅ Correto! +${PQ[idx].toFixed(1)} pts`;
+    pts.q = parseFloat((pts.q + PQ[idx]).toFixed(1));
+    atualizarHUD(PQ[idx]);
+  } else {
+    fb.className = 'feedback nao';
+    fb.textContent = '❌ Incorreto! A resposta certa está marcada em verde.';
+    document.getElementById('ops-' + q).querySelectorAll('.op').forEach(b => {
+      if (!b.classList.contains('errada')) b.classList.add('certa');
+    });
+    atualizarHUD(0);
+  }
+  if (resps.q1 && resps.q2 && resps.q3) {
+    setTimeout(() => {
+      document.getElementById('btn-q-next').disabled = false;
+      document.getElementById('msg-q').style.opacity = '0';
+    }, 600);
+  }
+}
+
+/* ─── RESULTADO ─── */
+function mostrarResultado() {
+  const total = pts.ordem + pts.algo + pts.q;
+  const nota = (total / PM) * 10;
+  document.getElementById('res-nota').textContent = nota.toFixed(1);
+  document.getElementById('det-ord').textContent = pts.ordem.toFixed(1);
+  document.getElementById('det-algo').textContent = pts.algo.toFixed(1);
+  document.getElementById('det-quest').textContent = pts.q.toFixed(1);
+  let emoji, lbl, msg, bg;
+  if (nota >= 9)      { emoji='🏆'; lbl='Excelente!';  msg='Você dominou algoritmos e sequências!';    bg='linear-gradient(135deg,#1A7A3C,#2ECC71)'; }
+  else if (nota >= 7) { emoji='😊'; lbl='Muito Bom!';  msg='Ótimo! Você entendeu bem os algoritmos.'; bg='linear-gradient(135deg,#1B4F8A,#2E86DE)'; }
+  else if (nota >= 5) { emoji='🙂'; lbl='Bom!';        msg='Você passou! Continue praticando.';        bg='linear-gradient(135deg,#E8500A,#FF6B35)'; }
+  else                { emoji='😅'; lbl='Continue!';   msg='Revise o conteúdo e tente de novo!';       bg='linear-gradient(135deg,#922B21,#C0392B)'; }
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-label').textContent = lbl;
+  document.getElementById('res-msg').textContent = msg;
+  document.getElementById('resultado-card').style.background = bg;
+}
+
+/* ─── INIT ─── */
+for (let i = 0; i < 8; i++) addStep();
+embaralhar();
+</script>
+</body>
+</html>
