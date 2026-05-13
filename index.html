@@ -122,18 +122,6 @@ body{font-family:'Quicksand',sans-serif;background:#FFF7F3;min-height:100vh;over
 .prog-fill{height:100%;background:linear-gradient(90deg,var(--laranja-c),var(--laranja));border-radius:999px;transition:width .4s;}
 .prog-txt{font-size:11px;color:#aaa;text-align:right;margin-top:3px;}
 
-/* CRITÉRIOS */
-.criterios-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
-@media(max-width:500px){.criterios-grid{grid-template-columns:1fr;}}
-.criterio-item{background:white;border:2px solid #e2e8f0;border-radius:14px;padding:14px;
-  display:flex;align-items:center;gap:10px;transition:all .3s;cursor:pointer;}
-.criterio-item:hover{border-color:var(--laranja-c);}
-.criterio-item.marcado{border-color:var(--verde-c);background:var(--verde-bg);}
-.criterio-check{width:26px;height:26px;border-radius:50%;border:2px solid #e2e8f0;
-  display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;flex-shrink:0;color:#e2e8f0;}
-.criterio-item.marcado .criterio-check{background:var(--verde-c);border-color:var(--verde-c);color:white;}
-.criterio-txt{font-size:13px;color:#444;font-weight:700;}
-
 /* QUESTÕES */
 .questao-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;
   width:100%;max-width:900px;margin-bottom:20px;border-top:5px solid var(--azul-c);animation:fadeIn .4s ease;}
@@ -254,7 +242,7 @@ footer{text-align:center;color:#cbd5e1;font-size:11px;margin-top:32px;padding-bo
 </div>
 
 <!-- ═══════════════════════════════
-     TELA 2 – ORDENAÇÃO (10 pts)
+     TELA 2 – ORDENAÇÃO (10 pts) — 5 passos
 ═══════════════════════════════ -->
 <div class="tela" id="tela-2" style="background:linear-gradient(180deg,var(--azul-bg) 0%,#FFF7F3 100%)">
   <div style="height:60px"></div>
@@ -284,7 +272,7 @@ footer{text-align:center;color:#cbd5e1;font-size:11px;margin-top:32px;padding-bo
 </div>
 
 <!-- ═══════════════════════════════
-     TELA 3 – ALGORITMO (10 pts)
+     TELA 3 – ALGORITMO (10 pts) — 5 passos
 ═══════════════════════════════ -->
 <div class="tela" id="tela-3" style="background:linear-gradient(180deg,var(--laranja-bg) 0%,#FFF7F3 100%)">
   <div style="height:60px"></div>
@@ -292,7 +280,7 @@ footer{text-align:center;color:#cbd5e1;font-size:11px;margin-top:32px;padding-bo
   <div class="tela-header">
     <div class="tela-badge" style="background:var(--laranja-bg);color:var(--laranja)">Parte 2 de 3 · 10 pts</div>
     <h1 style="color:var(--laranja)">✏️ Escreva seu Algoritmo!</h1>
-    <p>Monte um algoritmo para <strong>"Fazer um sanduíche de queijo"</strong>. Precisa ter <strong>pelo menos 8 passos</strong>. Seja específico — o robô precisa de detalhes!</p>
+    <p>Monte um algoritmo para <strong>"Fazer um sanduíche de queijo"</strong>. Precisa ter <strong>pelo menos 5 passos</strong>. Seja específico — o robô precisa de detalhes!</p>
   </div>
 
   <div class="card">
@@ -301,7 +289,7 @@ footer{text-align:center;color:#cbd5e1;font-size:11px;margin-top:32px;padding-bo
       <div class="algo-steps" id="algo-steps"></div>
       <div class="prog-bar-wrap">
         <div class="prog-bar"><div class="prog-fill" id="prog-steps" style="width:0%"></div></div>
-        <div class="prog-txt" id="prog-steps-txt">0 de 8 passos preenchidos</div>
+        <div class="prog-txt" id="prog-steps-txt">0 de 5 passos preenchidos</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button class="btn btn-laranja btn-sm" onclick="addStep()">➕ Adicionar Passo</button>
@@ -309,26 +297,7 @@ footer{text-align:center;color:#cbd5e1;font-size:11px;margin-top:32px;padding-bo
     </div>
 
     <div style="margin-top:18px">
-      <p style="font-size:14px;font-weight:700;color:#444;margin-bottom:12px">✅ Marque os critérios que seu algoritmo atende:</p>
-      <div class="criterios-grid">
-        <div class="criterio-item" id="cr0" onclick="toggleCriterio(0)">
-          <div class="criterio-check" id="ck0">✓</div>
-          <div class="criterio-txt">🚦 Tem início e fim claros</div>
-        </div>
-        <div class="criterio-item" id="cr1" onclick="toggleCriterio(1)">
-          <div class="criterio-check" id="ck1">✓</div>
-          <div class="criterio-txt">📋 Passos bem definidos e claros</div>
-        </div>
-        <div class="criterio-item" id="cr2" onclick="toggleCriterio(2)">
-          <div class="criterio-check" id="ck2">✓</div>
-          <div class="criterio-txt">🔢 Ordem lógica dos passos</div>
-        </div>
-        <div class="criterio-item" id="cr3" onclick="toggleCriterio(3)">
-          <div class="criterio-check" id="ck3">✓</div>
-          <div class="criterio-txt">🎯 Tem 8 ou mais passos</div>
-        </div>
-      </div>
-      <button class="btn btn-laranja" onclick="calcAlgo()" style="margin-top:8px;width:100%;justify-content:center">📊 Calcular Pontos (+até 10 pts)</button>
+      <button class="btn btn-laranja" onclick="calcAlgo()" style="width:100%;justify-content:center">📊 Calcular Pontos (+até 10 pts)</button>
       <div class="feedback" id="fb-algo" style="margin-top:10px"></div>
     </div>
   </div>
@@ -418,7 +387,6 @@ footer{text-align:center;color:#cbd5e1;font-size:11px;margin-top:32px;padding-bo
 const PM = 30;
 let pts = { ordem: 0, algo: 0, q: 0 };
 const resps = {};
-const criterios = [false, false, false, false];
 let ordemVerificada = false;
 let algoCalculado = false;
 let dragSrc = null;
@@ -440,7 +408,6 @@ function atualizarSteppers(tela) {
     if (!el) return;
     el.innerHTML = stepLabels.map((lbl, i) => {
       const num = i + 1;
-      // offset: tela 1=conceito=step1, tela 2=ord=step2, etc.
       let cls = num < tela ? 'done' : num === tela ? 'active' : '';
       return `<div class="step-item">
         <div class="step-dot ${cls}">${num < tela ? '✓' : num}</div>
@@ -476,15 +443,12 @@ function toast(msg) {
   setTimeout(() => el.classList.remove('show'), 2800);
 }
 
-/* ─── ORDENAÇÃO ─── */
+/* ─── ORDENAÇÃO — 5 passos ─── */
 const passosCorretos = [
   'Pegue a escova de dentes',
   'Coloque pasta na escova',
-  'Ligue a torneira',
-  'Molhe a escova levemente',
   'Escove os dentes por 2 minutos',
-  'Cuspa a pasta',
-  'Enxague a boca com água',
+  'Cuspa a pasta e enxague a boca',
   'Guarde a escova limpa'
 ];
 let ordemAtual = [];
@@ -492,8 +456,9 @@ let ordemAtual = [];
 function embaralhar() {
   ordemAtual = [...passosCorretos].sort(() => Math.random() - .5);
   renderOrdem();
-  document.getElementById('ordem-fb').className = 'fb-ordem';
-  document.getElementById('ordem-fb').style.display = 'none';
+  const fb = document.getElementById('ordem-fb');
+  fb.className = 'fb-ordem';
+  fb.style.display = 'none';
 }
 
 function renderOrdem() {
@@ -564,7 +529,8 @@ function verificarOrdem() {
   }, 800);
 }
 
-/* ─── ALGORITMO BUILDER ─── */
+/* ─── ALGORITMO BUILDER — 5 passos ─── */
+const MIN_STEPS = 5;
 let numSteps = 0;
 function addStep() {
   numSteps++;
@@ -595,29 +561,22 @@ function renumerar() {
 function atualizarProg() {
   const all = [...document.getElementById('algo-steps').querySelectorAll('.step-input')];
   const preen = all.filter(i => i.value.trim() !== '').length;
-  const pct = Math.min(100, (preen / 8) * 100);
+  const pct = Math.min(100, (preen / MIN_STEPS) * 100);
   document.getElementById('prog-steps').style.width = pct + '%';
-  document.getElementById('prog-steps-txt').textContent = `${preen} de ${Math.max(all.length, 8)} passos preenchidos`;
-}
-function toggleCriterio(i) {
-  criterios[i] = !criterios[i];
-  document.getElementById('cr' + i).classList.toggle('marcado', criterios[i]);
+  document.getElementById('prog-steps-txt').textContent = `${preen} de ${Math.max(all.length, MIN_STEPS)} passos preenchidos`;
 }
 function calcAlgo() {
   const all = [...document.getElementById('algo-steps').querySelectorAll('.step-input')];
   const preen = all.filter(i => i.value.trim() !== '').length;
-  const marcados = criterios.filter(Boolean).length;
   if (preen === 0) { toast('Escreva pelo menos 1 passo! ✏️'); return; }
-  const ptsPas = Math.min(preen, 8) / 8 * 6;
-  const ptsCrit = marcados / 4 * 4;
-  const novoPts = parseFloat((ptsPas + ptsCrit).toFixed(1));
+  const novoPts = parseFloat((Math.min(preen, MIN_STEPS) / MIN_STEPS * 10).toFixed(1));
   const delta = novoPts - pts.algo;
   pts.algo = novoPts;
   algoCalculado = true;
 
   const fb = document.getElementById('fb-algo');
   fb.className = 'feedback ok';
-  fb.textContent = `📊 Passos preenchidos (${preen}/8): ${ptsPas.toFixed(1)} pts + Critérios (${marcados}/4): ${ptsCrit.toFixed(1)} pts = ${pts.algo.toFixed(1)}/10 pts`;
+  fb.textContent = `📊 Passos preenchidos: ${preen}/${MIN_STEPS} → ${pts.algo.toFixed(1)}/10 pts`;
 
   if (delta > 0) atualizarHUD(delta); else atualizarHUD(0);
   setTimeout(() => {
@@ -676,7 +635,7 @@ function mostrarResultado() {
 }
 
 /* ─── INIT ─── */
-for (let i = 0; i < 8; i++) addStep();
+for (let i = 0; i < MIN_STEPS; i++) addStep();
 embaralhar();
 </script>
 </body>
